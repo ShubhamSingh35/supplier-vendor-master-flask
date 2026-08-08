@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"><title>Supplier / Vendor Master</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f7fb;color:#222}
+header{background:#17365d;color:white;padding:18px 28px;font-size:26px;font-weight:700}
+.container{max-width:1200px;margin:22px auto;padding:0 18px}
+.card{background:white;border-radius:10px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px #0001}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label{font-weight:700;font-size:13px}
+input,select{width:100%;box-sizing:border-box;padding:10px;margin-top:5px;border:1px solid #bbb;border-radius:6px}
+button{border:0;border-radius:6px;padding:11px 16px;font-weight:700;cursor:pointer}
+.primary{background:#2f6b3f;color:white}.danger{background:#c0504d;color:white}.secondary{background:#4472c4;color:white}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.msg{padding:10px;background:#fff2cc;border-left:4px solid #e6b800;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left;white-space:nowrap}
+th{background:#17365d;color:white}
+.tablewrap{overflow:auto}
+h2{color:#17365d}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+<script>
+function clearForm(){
+  document.getElementById('vendorForm').reset();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function confirmClear(){
+  return confirm("Delete ALL saved vendor records? This cannot be undone.");
+}
+</script>
+</head>
+<body>
+<header>SUPPLIER / VENDOR MASTER</header>
+<div class="container">
+{% with messages=get_flashed_messages() %}
+{% for m in messages %}<div class="msg">{{m}}</div>{% endfor %}
+{% endwith %}
+<div class="card" id="form">
+<h2>Vendor Registration & Master Data</h2>
+<form id="vendorForm" method="post" action="/vendors">
+<div class="grid">
+{% for name,label,typ in [
+("vendor_name","Vendor Name","text"),("alias","Alias","text"),("ledger_nature","Ledger Nature","select"),
+("class_group","Class / Group","select2"),("address","Address","text"),("city","City / Station","text"),
+("district","District","text"),("state","State","select3"),("pin_code","PIN Code","text"),
+("gstin","GSTIN","text"),("gst_date","GST Date","date"),("pan","PAN","text"),
+("aadhaar","Aadhaar No.","text"),("legal_name","Legal Name","text"),("dealer_type","Dealer Type","select4"),
+("contact_person","Contact Person","text"),("mobile","Mobile No.","text"),("phone","Phone","text"),("email","Email","email")
+] %}
+<div><label>{{label}}</label>
+{% if typ=="select" %}<select name="{{name}}"><option>Supplier</option><option>Customer</option><option>Expense</option><option>Other</option></select>
+{% elif typ=="select2" %}<select name="{{name}}"><option>Sundry Creditors</option><option>Sundry Debtors</option><option>Expenses</option><option>Other</option></select>
+{% elif typ=="select3" %}<select name="{{name}}"><option>Telangana</option><option>Andhra Pradesh</option><option>Karnataka</option><option>Maharashtra</option><option>Other</option></select>
+{% elif typ=="select4" %}<select name="{{name}}"><option>Regular</option><option>Composition</option><option>Unregistered</option><option>Other</option></select>
+{% else %}<input name="{{name}}" type="{{typ}}" {% if name in ['vendor_name','address','state','gstin','mobile'] %}required{% endif %}>{% endif %}
+</div>
+{% endfor %}
+</div>
+<div class="actions">
+<button class="primary" type="submit">SAVE / ADD VENDOR</button>
+<button class="secondary" type="button" onclick="clearForm()">CLEAR FORM</button>
+</div>
+</form>
+</div>
+
+<div class="card">
+<h2>Vendor Database</h2>
+<div class="actions">
+<form method="post" action="/vendors/clear" onsubmit="return confirmClear()"><button class="danger">CLEAR DATABASE</button></form>
+</div>
+<div class="tablewrap">
+<table><tr><th>ID</th><th>Vendor Name</th><th>Alias</th><th>Nature</th><th>Class</th><th>State</th><th>GSTIN</th><th>PAN</th><th>Mobile</th><th>Email</th><th>Action</th></tr>
+{% for v in vendors %}
+<tr><td>{{v.id}}</td><td>{{v.vendor_name}}</td><td>{{v.alias}}</td><td>{{v.ledger_nature}}</td><td>{{v.class_group}}</td><td>{{v.state}}</td><td>{{v.gstin}}</td><td>{{v.pan}}</td><td>{{v.mobile}}</td><td>{{v.email}}</td>
+<td><form method="post" action="/vendors/{{v.id}}/delete" onsubmit="return confirm('Delete this vendor?')"><button class="danger" type="submit">DELETE</button></form></td></tr>
+{% endfor %}
+</table></div>
+</div>
+</div>
+</body></html>
